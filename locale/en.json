@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Desktop notifications",
+    "description": "Stay distraction-free inside DSH; when unfocused, show Windows 11 thin-acrylic WinUI 3 cards with expand-to-read, quick reply, option/approval actions, auto-approval rules, and click-to-jump navigation.",
+    "detail": "docs/DETAIL.md"
+  }
+}

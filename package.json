@@ -1,0 +1,55 @@
+{
+  "name": "@local/dsh-desktop-notify-st",
+  "version": "0.5.1",
+  "private": true,
+  "description": "Windows desktop notifications for DSH with native Windows 11 acrylic WinUI 3 cards, auto-approval management, and instant session navigation.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test --test-reporter=spec test/*.test.mjs"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./core": "./lib/core.js",
+    "./preferences": "./lib/preferences.js",
+    "./interactive": "./lib/interactive.js",
+    "./alerts": "./lib/alerts.js",
+    "./navigation": "./lib/navigation.js",
+    "./toast.ps1": "./toast.ps1",
+    "./popup.ps1": "./popup.ps1",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib/core.js",
+    "lib/preferences.js",
+    "lib/interactive.js",
+    "lib/popup-bridge.js",
+    "lib/alerts.js",
+    "lib/navigation.js",
+    "toast.ps1",
+    "popup.ps1",
+    "tools/dsh-window.exe",
+    "tools/winui/**",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-workspace"
+      ]
+    }
+  },
+  "license": "GPL-3.0-only"
+}

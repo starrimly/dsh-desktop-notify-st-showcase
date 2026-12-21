@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Desktop notifications">
+  <defs>
+    <linearGradient id="bg" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#3478F6"/>
+      <stop offset="1" stop-color="#173E9C"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#bg)"/>
+  <path d="M32 13c-7.2 0-12 5.4-12 12.6v6.8l-3.2 5.1a1.8 1.8 0 0 0 1.5 2.75h27.4a1.8 1.8 0 0 0 1.5-2.75L44 32.4v-6.8C44 18.4 39.2 13 32 13Z" fill="#FFFFFF"/>
+  <path d="M26.4 45.2a5.9 5.9 0 0 0 11.2 0Z" fill="#FFFFFF"/>
+  <circle cx="45.5" cy="17.5" r="7.5" fill="#FFB648" stroke="#173E9C" stroke-width="3"/>
+</svg>

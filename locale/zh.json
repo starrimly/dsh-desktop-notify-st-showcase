@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "桌面提醒",
+    "description": "DSH 前台工作时零打扰；后台弹出 Windows 11 原生薄亚克力 WinUI 3 卡片，支持展开全文、快捷回复、选项/审批、自动允许规则与点击直达对应会话。",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,0 +1,233 @@
+<Window
+    x:Class="DshNotifyCard.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+    <Grid
+        x:Name="RootGrid"
+        Background="Transparent"
+        PointerEntered="OnSurfacePointerEntered"
+        PointerExited="OnSurfacePointerExited"
+        KeyDown="OnRootKeyDown"
+        ActualThemeChanged="OnActualThemeChanged">
+        <Grid.Resources>
+            <!-- Keep the system pointer / pressed / keyboard states of the WinUI button. -->
+            <Style x:Key="CaptionAction" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+                <Setter Property="Width" Value="30" />
+                <Setter Property="Height" Value="30" />
+                <Setter Property="MinWidth" Value="0" />
+                <Setter Property="MinHeight" Value="0" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+                <Setter Property="HorizontalContentAlignment" Value="Center" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+            </Style>
+        </Grid.Resources>
+        <Grid.RenderTransform>
+            <TranslateTransform x:Name="SlideTransform" X="0" />
+        </Grid.RenderTransform>
+
+        <!-- Native Windows 11 toast layout: rely on DWM rounded frame & shadow (no inner double border) -->
+        <Border
+            x:Name="Card"
+            Padding="13,9,7,14"
+            Background="Transparent"
+            BorderThickness="0">
+            <StackPanel>
+                <Grid ColumnSpacing="8" MinHeight="32">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <Image
+                        x:Name="BrandIcon"
+                        Width="19"
+                        Height="19"
+                        VerticalAlignment="Center"
+                        Tapped="OnSurfaceTapped"
+                        Stretch="Uniform" />
+
+                    <StackPanel
+                        Grid.Column="1"
+                        Orientation="Horizontal"
+                        Spacing="6"
+                        VerticalAlignment="Center"
+                        Background="Transparent"
+                        IsTapEnabled="True"
+                        Tapped="OnSurfaceTapped">
+                        <TextBlock
+                            Text="DeepSeek Harness"
+                            VerticalAlignment="Center"
+                            FontFamily="Segoe UI Variable Text"
+                            FontSize="12"
+                            FontWeight="Normal"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            TextTrimming="CharacterEllipsis" />
+                        <Border
+                            x:Name="StatusDot"
+                            Width="6"
+                            Height="6"
+                            CornerRadius="3"
+                            VerticalAlignment="Center"
+                            Visibility="Collapsed" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button
+                            x:Name="ExpandToggle"
+                            Visibility="Collapsed"
+                            Style="{StaticResource CaptionAction}"
+                            AutomationProperties.Name="展开全文"
+                            ToolTipService.ToolTip="展开全文"
+                            Click="OnExpandClicked">
+                            <FontIcon x:Name="ExpandGlyph" Glyph="&#xE70D;" FontSize="12" />
+                        </Button>
+                        <Button
+                            x:Name="MoreButton"
+                            Style="{StaticResource CaptionAction}"
+                            AutomationProperties.Name="更多操作"
+                            ToolTipService.ToolTip="更多操作"
+                            Click="OnMoreClicked">
+                            <FontIcon Glyph="&#xE712;" FontSize="12" />
+                        </Button>
+                        <Button
+                            x:Name="CloseButton"
+                            Style="{StaticResource CaptionAction}"
+                            AutomationProperties.Name="关闭通知"
+                            ToolTipService.ToolTip="关闭通知 (Esc)"
+                            Click="OnCloseClicked">
+                            <FontIcon Glyph="&#xE711;" FontSize="11" />
+                        </Button>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Dedicated click-to-open content zone (isolated from buttons & inputs) -->
+                <ScrollViewer
+                    x:Name="DetailScroll"
+                    Margin="0,8,0,0"
+                    MaxHeight="280"
+                    VerticalScrollBarVisibility="Auto"
+                    HorizontalScrollBarVisibility="Disabled">
+                <StackPanel
+                    x:Name="ContentClickArea"
+                    Margin="0,0,6,0"
+                    Background="Transparent"
+                    IsTapEnabled="True"
+                    Tapped="OnSurfaceTapped">
+                    <!-- Primary title -->
+                    <TextBlock
+                        x:Name="HeadingText"
+                        FontFamily="Segoe UI Variable Text"
+                        FontSize="15"
+                        FontWeight="SemiBold"
+                        LineHeight="22"
+                        MaxLines="2"
+                        TextTrimming="CharacterEllipsis"
+                        Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                        TextWrapping="Wrap" />
+
+                    <!-- Conversation / tool metadata line -->
+                    <TextBlock
+                        x:Name="SessionText"
+                        Visibility="Collapsed"
+                        Margin="0,3,0,0"
+                        FontFamily="Segoe UI Variable Text"
+                        FontSize="12"
+                        FontWeight="Normal"
+                        LineHeight="17"
+                        MaxLines="1"
+                        TextTrimming="CharacterEllipsis"
+                        TextWrapping="Wrap"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+
+                    <!-- Detail body with automatic truncation & expandability -->
+                    <TextBlock
+                        x:Name="MessageText"
+                        Margin="0,5,0,0"
+                        FontFamily="Segoe UI Variable Text"
+                        FontSize="14"
+                        LineHeight="20"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        TextTrimming="CharacterEllipsis"
+                        TextWrapping="Wrap" />
+                </StackPanel>
+                </ScrollViewer>
+
+                <!-- Option buttons for single-select questions -->
+                <ScrollViewer
+                    x:Name="OptionsScroll"
+                    Visibility="Collapsed"
+                    Margin="0,10,0,0"
+                    MaxHeight="220"
+                    VerticalScrollBarVisibility="Auto"
+                    HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel x:Name="OptionsPanel" Margin="0,0,6,0" Spacing="6" />
+                </ScrollViewer>
+
+                <!-- Equal-width native Fluent action buttons -->
+                <Grid
+                    x:Name="ActionsGrid"
+                    Visibility="Collapsed"
+                    Margin="0,15,6,0"
+                    ColumnSpacing="8" />
+
+                <!-- Inline Fluent quick reply bar -->
+                <Grid x:Name="InputPanel" Margin="0,10,6,0" ColumnSpacing="6" Visibility="Collapsed">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBox
+                        x:Name="ReplyBox"
+                        MinHeight="32"
+                        Padding="10,4,8,4"
+                        FontFamily="Segoe UI Variable Text"
+                        FontSize="13"
+                        MaxLength="4000"
+                        CornerRadius="6"
+                        VerticalContentAlignment="Center"
+                        AutomationProperties.Name="输入回复"
+                        KeyDown="OnReplyKeyDown"
+                        TextChanged="OnReplyTextChanged" />
+                    <Button
+                        x:Name="SendButton"
+                        Grid.Column="1"
+                        Width="34"
+                        MinHeight="32"
+                        Padding="0"
+                        HorizontalContentAlignment="Center"
+                        VerticalContentAlignment="Center"
+                        CornerRadius="6"
+                        AutomationProperties.Name="发送回复"
+                        ToolTipService.ToolTip="发送 (Enter)"
+                        Click="OnSendClicked">
+                        <FontIcon Glyph="&#xE724;" FontSize="13" />
+                    </Button>
+                </Grid>
+
+                <!-- Brief inline status feedback -->
+                <Grid
+                    x:Name="StatusPanel"
+                    Visibility="Collapsed"
+                    ColumnSpacing="8"
+                    MinHeight="24"
+                    Margin="0,10,6,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <FontIcon x:Name="StatusIcon" FontSize="14" VerticalAlignment="Center" />
+                    <TextBlock x:Name="StatusText" Grid.Column="1" FontSize="13"
+                               AutomationProperties.LiveSetting="Polite"
+                               VerticalAlignment="Center" TextWrapping="Wrap" />
+                </Grid>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>
